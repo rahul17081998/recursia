@@ -3,170 +3,527 @@
 \usepackage[margin=2cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amssymb}
+\usepackage{amssymb,amsmath}
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
 \usepackage{xcolor}
 \usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{tcolorbox}
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{accent}{HTML}{1F4E79}
+\definecolor{accent2}{HTML}{2E7D32}
 \definecolor{muted}{HTML}{555555}
+\definecolor{boxbg}{HTML}{F3F6FA}
 
-\titleformat{\section}{\Large\bfseries\color{accent}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\setcounter{tocdepth}{2}
 
-% Checkbox list: change \todo to \done when an item is finished
+% ---------- checklist helpers: change \todo to \done when finished ----------
 \newcommand{\todo}{\item[$\square$]}
 \newcommand{\done}{\item[$\boxtimes$]}
-\newenvironment{checklist}{\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=4pt]}{\end{itemize}}
-\newcommand{\build}[1]{\textbf{\color{accent}Build:} #1}
-\newcommand{\phasemeta}[1]{\par{\color{muted}\small #1}\par\smallskip}
+\newenvironment{checklist}{\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]}{\end{itemize}}
+\newcommand{\ds}[1]{\nolinkurl{#1}}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do-}\makeatother
 
-\title{\color{accent}\textbf{LLM Roadmap} \\ \large 2026 Edition}
+% ---------- module box ----------
+\newtcolorbox{modulemeta}{colback=boxbg,colframe=accent!40,boxrule=0.4pt,arc=2pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,fontupper=\small}
+\newcommand{\mhead}[1]{\par\smallskip\noindent\textbf{\color{accent}#1}\par}
+
+\title{\color{accent}\textbf{LLM Research Roadmap} \\[4pt]
+\Large Building \emph{Recursia-LM}: a Code-Reasoning Language Model\\ for Data Structures \& Algorithms}
 \author{Rahul}
-\date{Last updated: 21 December 2026}
+\date{Version 2.0 --- 21 December 2026}
 
 \begin{document}
 \maketitle
 
-\noindent A practical, checkbox-driven plan to go from Java/Spring Boot backend developer to
-\textbf{LLM / AI application engineer}, with optional depth into how models are trained.
+\begin{abstract}
+\noindent This document is a research-style learning path for understanding large language
+models end-to-end, from a single neuron to a served, evaluated, fine-tuned model used by a
+Spring Boot application. Every concept is learned \emph{in service of one large capstone}:
+\textbf{Recursia-LM}, a small language model specialised in explaining, solving and reviewing
+DSA problems (Java-first). The capstone touches every major LLM concept: tokenization,
+transformer internals, pretraining, evaluation science, supervised fine-tuning, preference
+optimisation, reinforcement learning with verifiable rewards, quantised inference, retrieval
+augmentation, tool-using agents, and production integration. All data comes from public,
+freely downloadable datasets; all training fits free-tier GPUs (Colab / Kaggle) with optional
+small paid bursts.
+\end{abstract}
 
-\begin{itemize}[itemsep=1pt]
-  \item \textbf{Builder track} (recommended): Phases 0 $\to$ 1 (lite) $\to$ 2 (lite) $\to$ 4 $\to$ 5 $\to$ 6 \quad ($\sim$3--4 months at 1--2\,h/day)
-  \item \textbf{Full track}: all phases \quad ($\sim$6--9 months)
+\tableofcontents
+\newpage
+
+%===================================================================
+\section{Vision and Capstone Project}
+
+\subsection{Why this project}
+\begin{itemize}[itemsep=2pt]
+  \item \textbf{Verifiable:} code can be compiled and run against tests, so we can measure
+        correctness objectively (pass@$k$) instead of guessing. This also enables reinforcement
+        learning with \emph{verifiable rewards}, the technique behind modern reasoning models.
+  \item \textbf{Data-rich:} thousands of public problems with tests and solutions exist
+        (CodeContests, APPS, MBPP, HumanEval, LeetCode-style datasets, MultiPL-E Java).
+  \item \textbf{Personally relevant:} it builds on the \texttt{recursia} DSA repository and your
+        Java/Spring Boot skills.
+  \item \textbf{Scales with you:} start with a 10M-parameter model trained from scratch and end
+        with a fine-tuned 1--2B-parameter model, served and integrated into a real application.
 \end{itemize}
-\noindent To mark progress, change \verb|\todo| to \verb|\done| and recompile.
 
-%-------------------------------------------------------------------
-\section{Phase 0 --- Prerequisites}
-\phasemeta{2--4 weeks}
-\begin{checklist}
-  \todo Python: numpy, pandas, enough to read PyTorch code
-  \todo Linear algebra: vectors, matrix multiplication, dot product
-  \todo Probability: softmax, cross-entropy, sampling
-  \todo Calculus: gradients, chain rule
-  \todo Tooling: Jupyter, Git, a free GPU notebook (Colab / Kaggle)
-\end{checklist}
+\subsection{What Recursia-LM will do}
+\begin{enumerate}[itemsep=2pt]
+  \item \textbf{Explain} a DSA problem and the intuition behind the optimal approach.
+  \item \textbf{Hint} progressively (nudge $\to$ approach $\to$ pseudocode) without spoiling the answer.
+  \item \textbf{Solve} problems in Java (and Python), verified by running tests in a sandbox.
+  \item \textbf{Review} user code: correctness, complexity, edge cases, style.
+  \item \textbf{Retrieve} similar problems and patterns (two pointers, BFS, DP, \dots).
+\end{enumerate}
 
-%-------------------------------------------------------------------
-\section{Phase 1 --- ML \& Deep Learning Basics}
-\phasemeta{3--5 weeks}
-\begin{checklist}
-  \todo Supervised learning, loss functions, overfitting, train/val/test splits
-  \todo Neural networks, backpropagation, optimizers (SGD, Adam)
-  \todo PyTorch: tensors, autograd, \texttt{nn.Module}, training loops
-  \todo Watch: Karpathy --- \emph{Neural Networks: Zero to Hero} (start with \texttt{micrograd})
-\end{checklist}
+\subsection{Research questions}
+The project is framed as a small research study; each question becomes an experiment with a
+written result.
+\begin{description}[leftmargin=2.6em,style=nextline,itemsep=3pt]
+  \item[RQ1] How much does a small base model (0.5--2B) improve on Java DSA problems after
+        supervised fine-tuning on reasoning traces, versus prompting alone?
+  \item[RQ2] For a fixed compute budget, which works better after SFT: DPO on pass/fail
+        solution pairs, or GRPO with unit-test rewards?
+  \item[RQ3] Does retrieval of similar solved problems (RAG) close the gap to fine-tuning, and
+        do they compound?
+  \item[RQ4] What is the accuracy / latency / memory trade-off of 8-bit and 4-bit quantisation
+        for this task?
+  \item[RQ5] How much does an agentic \emph{write $\to$ compile $\to$ test $\to$ fix} loop
+        improve pass@1 over single-shot generation?
+  \item[RQ6] (Scratch model) How do loss and code-validity scale with parameters and tokens for
+        a tiny model pretrained on Java code? Do we reproduce scaling-law trends?
+\end{description}
 
-%-------------------------------------------------------------------
-\section{Phase 2 --- NLP \& Transformers}
-\phasemeta{4--6 weeks}
-\begin{checklist}
-  \todo Tokenization (BPE, SentencePiece) and embeddings
-  \todo Why attention replaced RNNs/LSTMs
-  \todo Transformer internals: self-attention, multi-head, positional encoding (RoPE), layer norm, residuals
-  \todo Decoder-only (GPT-style) vs encoder-only (BERT) vs encoder-decoder (T5)
-  \todo Read: \emph{Attention Is All You Need}; Jay Alammar --- \emph{The Illustrated Transformer}
-  \todo \build{nanoGPT / ``Let's build GPT from scratch''}
-\end{checklist}
+%===================================================================
+\section{System Architecture (target end-state)}
 
-%-------------------------------------------------------------------
-\section{Phase 3 --- How LLMs Are Trained}
-\phasemeta{3--4 weeks}
-\begin{checklist}
-  \todo Pretraining: next-token prediction, scaling laws, data pipelines
-  \todo Post-training: SFT, RLHF, DPO, constitutional / AI-feedback methods
-  \todo Reasoning models: test-time compute, extended thinking, RL on verifiable rewards
-  \todo Inference: KV cache, temperature, top-$k$ / top-$p$, long context windows
-  \todo Efficiency: quantization (INT8 / 4-bit / GGUF), FlashAttention, Mixture of Experts, speculative decoding
-  \todo Read: Hugging Face \emph{LLM Course}; Raschka --- \emph{Build a Large Language Model (From Scratch)}
-\end{checklist}
-
-%-------------------------------------------------------------------
-\section{\texorpdfstring{Phase 4 --- Building with LLMs \hfill {\normalsize\color{muted}most important}}{Phase 4 --- Building with LLMs}}
-\phasemeta{4--6 weeks}
-\begin{checklist}
-  \todo Call a frontier model API (Claude, OpenAI, Gemini): messages, system prompts, streaming, token costs
-  \todo Prompt engineering: few-shot, step-by-step reasoning, XML-tagged context, structured (JSON) outputs
-  \todo Prompt caching and batch APIs for cost control
-  \todo Embeddings + vector stores: pgvector, Qdrant, MongoDB Atlas Vector Search, Redis vector search
-  \todo RAG pipeline: chunking $\to$ embedding $\to$ retrieval $\to$ reranking $\to$ generation
-  \todo Hybrid search (BM25 + vectors) and contextual retrieval
-  \todo Java stack: \textbf{Spring AI} or \textbf{LangChain4j}; Python stack: LangChain / LlamaIndex
-  \todo \build{``Chat with my journal'' RAG feature in journalApp}
-\end{checklist}
-
-%-------------------------------------------------------------------
-\section{Phase 5 --- Agents \& Tool Use}
-\phasemeta{3--4 weeks}
-\begin{checklist}
-  \todo Function / tool calling and the agent loop (observe $\to$ think $\to$ act)
-  \todo \textbf{MCP (Model Context Protocol)}: write an MCP server exposing your own service as tools
-  \todo Agent SDKs and coding agents (e.g.\ Claude Agent SDK, Claude Code): planning, tool use, context management
-  \todo Memory, context management, sub-agents / multi-agent patterns
-  \todo Computer / browser-use agents (awareness level)
-  \todo \build{``Where's my order?'' agent for blinkit-clone calling order + delivery microservices as tools}
-\end{checklist}
-
-%-------------------------------------------------------------------
-\section{Phase 6 --- Production LLMOps}
-\phasemeta{ongoing}
-\begin{checklist}
-  \todo Evals: golden datasets, LLM-as-judge, prompt regression tests in CI
-  \todo Observability: Langfuse / LangSmith / OpenTelemetry traces
-  \todo Cost \& latency: caching, batching, model routing (small model first, escalate to large)
-  \todo Safety: prompt-injection defenses, guardrails, PII handling, least-privilege tools
-  \todo Self-hosting open models: Ollama (local), vLLM / TGI (serving)
-\end{checklist}
-
-%-------------------------------------------------------------------
-\section{\texorpdfstring{Phase 7 --- Fine-Tuning \hfill {\normalsize\color{muted}optional}}{Phase 7 --- Fine-Tuning}}
-\phasemeta{3--4 weeks}
-\begin{checklist}
-  \todo Know when to fine-tune vs.\ when prompting / RAG is enough (usually it is)
-  \todo LoRA / QLoRA with Hugging Face PEFT, Unsloth, or Axolotl
-  \todo Preference tuning (DPO) on a small dataset
-  \todo \build{QLoRA fine-tune of a small (1--8B) open model on Colab}
-\end{checklist}
-
-%-------------------------------------------------------------------
-\section{Project Ladder}
 \begin{center}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{c X l c}
+\begin{tikzpicture}[
+  node distance=7mm and 9mm,
+  box/.style={draw=accent,rounded corners=2pt,fill=boxbg,align=center,font=\small,
+              minimum width=30mm,minimum height=10mm},
+  ext/.style={box,draw=accent2,fill=accent2!8},
+  arr/.style={-{Stealth[length=2mm]},thick,color=muted}]
+  \node[ext] (data) {Public datasets\\\scriptsize HF Hub, GitHub};
+  \node[box,right=of data] (pipe) {Data pipeline\\\scriptsize clean, dedup, decontaminate};
+  \node[box,right=of pipe] (train) {Training\\\scriptsize pretrain / SFT / DPO / GRPO};
+  \node[box,below=of train] (eval) {Eval harness\\\scriptsize sandboxed tests, pass@$k$};
+  \node[box,below=of pipe] (hub) {Model registry\\\scriptsize HF Hub + W\&B};
+  \node[box,below=of hub] (serve) {Inference server\\\scriptsize vLLM / llama.cpp / Ollama};
+  \node[box,right=of serve] (rag) {RAG\\\scriptsize vector DB + reranker};
+  \node[box,below=of rag] (agent) {Agent + MCP\\\scriptsize code sandbox tools};
+  \node[ext,left=of serve] (spring) {Spring Boot API\\\scriptsize Spring AI};
+  \node[ext,below=of spring] (user) {Users / UI};
+  \draw[arr] (data) -- (pipe);
+  \draw[arr] (pipe) -- (train);
+  \draw[arr] (train) -- (eval);
+  \draw[arr] (eval) -- (hub);
+  \draw[arr] (train) -- (hub);
+  \draw[arr] (hub) -- (serve);
+  \draw[arr] (serve) -- (spring);
+  \draw[arr] (rag) -- (serve);
+  \draw[arr] (agent) -- (rag);
+  \draw[arr] (agent.west) -| (spring.south east);
+  \draw[arr] (user) -- (spring);
+\end{tikzpicture}
+\end{center}
+
+\noindent\textbf{Spring Boot's role (small but real):} a \texttt{recursia-api} service calls the
+model through an OpenAI-compatible endpoint using \textbf{Spring AI}, exposing endpoints such as
+\texttt{POST /problems/\{id\}/hint}, \texttt{/explain} and \texttt{/review}, with streaming (SSE),
+structured JSON output, Redis caching and OpenTelemetry tracing.
+
+%===================================================================
+\section{Datasets (all public)}
+
+\noindent Dataset IDs below refer to the Hugging Face Hub unless noted. \textbf{Before using any
+dataset, read its dataset card for licence and usage terms}, and record it in the project's data
+card.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} X >{\raggedright\arraybackslash}p{2.3cm}}
 \toprule
-\textbf{\#} & \textbf{Project} & \textbf{Skills} & \textbf{Done} \\
+\textbf{Dataset} & \textbf{What we use it for} & \textbf{Module} \\
 \midrule
-1 & Bigram $\to$ nanoGPT on Shakespeare & Transformer internals & $\square$ \\
-2 & CLI chatbot with streaming & APIs, prompts & $\square$ \\
-3 & RAG over PDFs / docs & Embeddings, vector DB & $\square$ \\
-4 & Spring AI + RAG in journalApp & Production integration & $\square$ \\
-5 & MCP server for recursia (list / explain DSA problems) & MCP, tool design & $\square$ \\
-6 & Tool-using agent over blinkit-clone microservices & Agents & $\square$ \\
-7 & Eval harness + tracing dashboard & LLMOps & $\square$ \\
-8 & QLoRA fine-tune & Training & $\square$ \\
+\multicolumn{3}{l}{\emph{Pretraining (tiny models from scratch)}}\\
+\ds{roneneldan/TinyStories} & First end-to-end GPT training; sanity-check the code & M3 \\
+\ds{bigcode/the-stack-smol} (Java subset) & Pretrain Recursia-Nano on real Java code; train a BPE tokenizer & M2, M4 \\
+\ds{HuggingFaceFW/fineweb-edu} (sample) & Mix in natural language so the model can explain & M4 \\
+\midrule
+\multicolumn{3}{l}{\emph{Problems, solutions and tests (SFT, RL, RAG)}}\\
+\ds{deepmind/code_contests} & Competitive problems with tests and many correct/incorrect solutions & M7, M8 \\
+\ds{codeparrot/apps} & 10k problems with tests, graded difficulty & M7, M8 \\
+\ds{newfacade/LeetCodeDataset} & LeetCode-style problems with tests and dates (temporal splits) & M7, M8, M10 \\
+\ds{nvidia/OpenCodeReasoning} & Reasoning traces for competitive programming & M7 \\
+\ds{ise-uiuc/Magicoder-OSS-Instruct-75K} & General code instruction tuning & M7 \\
+\ds{code_search_net} (Java) & Code/doc pairs for retrieval and embedding experiments & M10 \\
+\midrule
+\multicolumn{3}{l}{\emph{Evaluation (never train on these)}}\\
+\ds{openai/openai_humaneval}, \ds{google-research-datasets/mbpp} & Standard code-generation benchmarks (Python) & M6 \\
+\ds{evalplus} (HumanEval+, MBPP+) & Stricter tests for the same problems & M6 \\
+\ds{nuprl/MultiPL-E} & HumanEval/MBPP translated to \textbf{Java} & M6 \\
+\ds{livecodebench/code_generation_lite} & Recent, contamination-resistant problems (filter by date) & M6 \\
+\texttt{recursia} repo (your own) & Personal held-out set: your solved problems + tests & M6 \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-%-------------------------------------------------------------------
-\section{Weekly Rhythm}
-\begin{itemize}[itemsep=1pt]
-  \item \textbf{Mon--Thu:} one concept + notes (45 min) and hands-on coding (45 min)
-  \item \textbf{Fri:} build on the current project
-  \item \textbf{Weekend:} one paper / blog post, and keep DSA practice going in this repo
-\end{itemize}
+\noindent\textbf{Synthetic data:} explanations, hints and reviews are generated by a strong
+\emph{teacher} model (an open-weights model run on free GPUs, or a commercial API on a small
+budget), then \emph{filtered by executing tests}. This is the ``textbooks are all you need''
+recipe, applied to DSA.
 
-%-------------------------------------------------------------------
-\section{Staying Current}
-The field moves fast --- revisit this plan every quarter.
-\begin{itemize}[itemsep=1pt]
-  \item Model provider docs \& changelogs (Anthropic, OpenAI, Google)
-  \item Hugging Face daily papers, arXiv
-  \item Karpathy, Simon Willison's blog, Latent Space podcast
-\end{itemize}
+%===================================================================
+\section{Compute Plan}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Resource} & \textbf{Use} \\
+\midrule
+MacBook (Apple M1, 8\,GB) & Coding, unit tests, tiny models (\(\le\)20M params), quantised inference of \(\le\)1.5B models (MLX / llama.cpp / Ollama), Spring Boot service \\
+Kaggle (free, $\sim$30 GPU-h/week) & Main training: pretraining Recursia-Nano, LoRA/QLoRA SFT, DPO \\
+Google Colab (free T4) & Experiments, notebooks, evaluation runs \\
+Optional paid burst (rented GPU) & GRPO runs and the final full-precision evaluation, if free tiers are too slow \\
+Hugging Face Hub + Weights \& Biases (free) & Dataset/model storage, experiment tracking \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent\textbf{Base models} (pick the strongest small open code model available when you reach
+M5): e.g.\ SmolLM2 (135M / 360M / 1.7B), Qwen2.5-Coder (0.5B / 1.5B), Llama 3.2 (1B).
+
+%===================================================================
+\section{The Learning Path}
+
+\noindent Fourteen modules in five stages. Each module lists the \emph{concepts you must
+understand}, a \emph{lab}, a \emph{deliverable} that becomes part of the capstone, and
+\emph{self-check questions}: you have finished a module when you can answer them without notes.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Stage} & \textbf{Modules} & \textbf{Outcome} \\
+\midrule
+I.\ Foundations & M0--M1 & Math, PyTorch, neural nets from scratch \\
+II.\ Inside the model & M2--M4 & Tokenizer, transformer and a pretrained tiny Java model, all built by you \\
+III.\ Measuring \& adapting & M5--M8 & Eval harness, SFT, DPO, GRPO on a real open model \\
+IV.\ Systems & M9--M11 & Fast inference, RAG, tool-using agent, MCP \\
+V.\ Product \& research & M12--M13 & Spring Boot integration, LLMOps, technical report \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ------------------------------------------------------------------
+\subsection*{Stage I --- Foundations}
+\addcontentsline{toc}{subsection}{Stage I --- Foundations}
+
+\subsubsection*{M0. Tooling \& Mathematical Foundations \hfill \normalfont\small 3 weeks}
+\begin{modulemeta}
+\textbf{Goal:} be fluent enough in Python and the underlying math that nothing later is magic.
+\end{modulemeta}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Python 3.11+, virtual envs (\texttt{uv}), numpy broadcasting, pandas
+  \todo Linear algebra: matrix multiply as linear map, dot product as similarity, norms, SVD intuition
+  \todo Probability: distributions, expectation, softmax, log-likelihood, cross-entropy, KL divergence
+  \todo Calculus: partial derivatives, chain rule, Jacobians (shape thinking)
+  \todo Information theory: entropy, perplexity $=e^{\text{cross-entropy}}$, bits per byte
+  \todo Tools: Git, Hugging Face Hub, Weights \& Biases, Kaggle/Colab GPUs
+\end{checklist}
+\mhead{Lab} Implement softmax, cross-entropy and KL in numpy; verify numerically stable versions.
+\mhead{Deliverable} \texttt{recursia-lm} repo skeleton with env, linting, tests, W\&B logging.
+\mhead{Self-check} Why subtract the max before softmax? Why is minimising cross-entropy the same as maximising likelihood?
+
+\subsubsection*{M1. Neural Networks from Scratch \hfill \normalfont\small 4 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Computational graphs, reverse-mode autodiff, backpropagation
+  \todo MLPs, activations (ReLU, GELU, SiLU), initialisation (Xavier/Kaiming)
+  \todo Optimisers: SGD, momentum, Adam/AdamW, weight decay, LR warm-up and cosine schedules
+  \todo Normalisation (BatchNorm vs LayerNorm vs RMSNorm), residual connections, dropout
+  \todo Overfitting, generalisation, train/val/test discipline
+  \todo PyTorch: tensors, autograd, \texttt{nn.Module}, \texttt{DataLoader}, devices (CUDA, MPS)
+\end{checklist}
+\mhead{Lab} Build \texttt{micrograd}; then a character-level MLP language model (Karpathy's \emph{makemore}) on Java identifiers.
+\mhead{Deliverable} Autograd engine + MLP LM with loss curves logged to W\&B.
+\mhead{Self-check} Derive the gradient of softmax + cross-entropy. Why does AdamW decouple weight decay?
+
+% ------------------------------------------------------------------
+\subsection*{Stage II --- Inside the Model}
+\addcontentsline{toc}{subsection}{Stage II --- Inside the Model}
+
+\subsubsection*{M2. Tokenization \& Embeddings \hfill \normalfont\small 2 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Characters vs words vs subwords; byte-level BPE; WordPiece; Unigram (SentencePiece)
+  \todo Vocabulary size trade-offs, tokens-per-character for code vs English
+  \todo Special tokens, chat templates, why whitespace/indentation matters for code
+  \todo Embedding matrices, weight tying, embedding geometry
+\end{checklist}
+\mhead{Lab} Implement byte-level BPE from scratch (\emph{minbpe}); train it on Java from \ds{the-stack-smol}; compare compression with GPT-2 and Qwen tokenizers.
+\mhead{Deliverable} \texttt{recursia-tokenizer} (e.g.\ 8k vocab) + a short report on compression ratios.
+\mhead{Self-check} Why do LLMs struggle to count letters? What breaks if indentation is tokenised inconsistently?
+
+\subsubsection*{M3. The Transformer, Line by Line \hfill \normalfont\small 4 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Scaled dot-product attention; why $\sqrt{d_k}$; causal masking
+  \todo Multi-head attention, multi-query and grouped-query attention (GQA)
+  \todo Positional information: learned, sinusoidal, \textbf{RoPE}, context extension
+  \todo Pre-norm blocks, RMSNorm, SwiGLU feed-forward, residual stream view
+  \todo KV cache and autoregressive decoding; sampling (temperature, top-$k$, top-$p$, min-$p$)
+  \todo Parameter and FLOP counting ($\approx 6ND$ for training)
+\end{checklist}
+\mhead{Lab} Write a modern GPT (RoPE, RMSNorm, SwiGLU, GQA) in $\sim$300 lines of PyTorch; train on \ds{TinyStories} on Kaggle until it writes coherent stories.
+\mhead{Deliverable} \texttt{model.py} with unit tests (shapes, causal mask, KV-cache equivalence).
+\mhead{Self-check} What exactly is stored in the KV cache and how big is it for a given model? Why does RoPE generalise better than learned positions?
+
+\subsubsection*{M4. Pretraining at Small Scale --- \emph{Recursia-Nano} \hfill \normalfont\small 4 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Data pipelines: filtering, near-duplicate removal (MinHash), PII/secret stripping, packing
+  \todo Data mixtures (code + natural language) and their effect
+  \todo Mixed precision (bf16/fp16), gradient accumulation, gradient clipping, checkpointing
+  \todo Scaling laws (Kaplan; Chinchilla): compute-optimal tokens per parameter
+  \todo Distributed training concepts: DDP, FSDP/ZeRO, tensor/pipeline parallelism (theory)
+  \todo Training instabilities: loss spikes, LR too high, bad data
+\end{checklist}
+\mhead{Lab} Pretrain 3 sizes (e.g.\ 5M, 20M, 50M) on Java + a little FineWeb-Edu; plot loss vs compute (\textbf{RQ6}).
+\mhead{Deliverable} \emph{Recursia-Nano} checkpoints on HF Hub; a scaling plot; a model card.
+\mhead{Self-check} Given 30 GPU-hours, how would you choose model size vs tokens? What does a loss spike usually mean?
+
+% ------------------------------------------------------------------
+\subsection*{Stage III --- Measuring \& Adapting a Real Model}
+\addcontentsline{toc}{subsection}{Stage III --- Measuring and Adapting}
+
+\subsubsection*{M5. The Open-Model Ecosystem \hfill \normalfont\small 2 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo \texttt{transformers}, \texttt{datasets}, \texttt{tokenizers}, \texttt{accelerate}, \texttt{peft}, \texttt{trl}
+  \todo Base vs instruct models, chat templates, system prompts
+  \todo Model cards, licences (open weights vs open source), safetensors
+  \todo Prompting baselines: zero-shot, few-shot, chain-of-thought, self-consistency
+\end{checklist}
+\mhead{Lab} Load 3 small open code models; run them on 50 \texttt{recursia} problems with different prompts.
+\mhead{Deliverable} Baseline table: model $\times$ prompt strategy (feeds \textbf{RQ1}).
+
+\subsubsection*{M6. Evaluation Science \hfill \normalfont\small 3 weeks}
+\begin{modulemeta}
+Evaluation comes \emph{before} fine-tuning: you cannot improve what you cannot measure.
+\end{modulemeta}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo pass@$k$ and its unbiased estimator (Codex paper); greedy vs sampled evaluation
+  \todo Benchmark contamination; temporal splits; n-gram decontamination
+  \todo Sandboxed execution: Docker, time/memory limits, no network
+  \todo LLM-as-judge for explanation quality; rubric design; judge bias
+  \todo Statistics: confidence intervals, bootstrap, paired comparisons, seeds
+\end{checklist}
+\mhead{Lab} Build \texttt{recursia-eval}: runs Java (MultiPL-E, own problems) and Python (HumanEval+, MBPP+, LiveCodeBench) in a Docker sandbox; reports pass@1/pass@10 with CIs; judge-scores explanations.
+\mhead{Deliverable} One-command eval harness used by every later module; frozen held-out test set.
+\mhead{Self-check} Why is pass@10 from 10 samples biased? How would you detect that a model saw HumanEval in training?
+
+\subsubsection*{M7. Supervised Fine-Tuning (SFT) \hfill \normalfont\small 4 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Instruction tuning; loss masking on prompt tokens; packing; sequence length
+  \todo Full fine-tuning vs \textbf{LoRA} vs \textbf{QLoRA} (4-bit NF4); rank, alpha, target modules
+  \todo Synthetic data: teacher distillation, rejection sampling, \emph{execution-based filtering}
+  \todo Reasoning traces (think-then-answer formats); data quality over quantity
+  \todo Catastrophic forgetting; evaluation on general benchmarks
+\end{checklist}
+\mhead{Lab} Build the \emph{Recursia-SFT} dataset (explain / hint / solve / review tasks) from CodeContests, APPS, LeetCodeDataset and OpenCodeReasoning; filter by tests; QLoRA-tune a 0.5--1.5B model on Kaggle.
+\mhead{Deliverable} \emph{Recursia-LM-SFT} v1 + dataset card + eval vs baseline (\textbf{RQ1}).
+\mhead{Self-check} Why mask prompt tokens in the loss? When does LoRA underperform full fine-tuning?
+
+\subsubsection*{M8. Preference Optimisation \& RL with Verifiable Rewards \hfill \normalfont\small 5 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo RLHF pipeline: reward models, PPO, KL penalty to a reference model (InstructGPT)
+  \todo \textbf{DPO} derivation: from the RLHF objective to a classification loss
+  \todo \textbf{GRPO}: group-relative advantages, no value network (DeepSeekMath, DeepSeek-R1)
+  \todo Verifiable rewards: unit tests, compile success, partial credit, format rewards
+  \todo Reward hacking, length bias, entropy collapse; how to detect them
+  \todo Constitutional / AI-feedback methods (conceptual)
+\end{checklist}
+\mhead{Lab} (a) DPO on pass/fail solution pairs from CodeContests; (b) GRPO with TRL using the M6 sandbox as the reward function. Same compute budget for both (\textbf{RQ2}).
+\mhead{Deliverable} \emph{Recursia-LM-DPO} and \emph{Recursia-LM-GRPO}; ablation table; reward-hacking examples you found.
+\mhead{Self-check} Why does DPO not need a reward model? What goes wrong if the KL penalty is removed?
+
+% ------------------------------------------------------------------
+\subsection*{Stage IV --- Systems}
+\addcontentsline{toc}{subsection}{Stage IV --- Systems}
+
+\subsubsection*{M9. Inference \& Efficiency \hfill \normalfont\small 3 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Prefill vs decode; memory-bandwidth bound decoding; tokens/sec, TTFT, throughput
+  \todo PagedAttention, continuous batching (vLLM); FlashAttention
+  \todo Quantisation: int8, GPTQ, AWQ, GGUF k-quants; accuracy impact
+  \todo Speculative decoding; prefix caching
+  \todo Merging LoRA adapters; exporting to GGUF / MLX
+\end{checklist}
+\mhead{Lab} Serve the best model via vLLM (GPU) and llama.cpp/Ollama (M1 Mac); benchmark fp16 vs 8-bit vs 4-bit on accuracy and latency (\textbf{RQ4}).
+\mhead{Deliverable} OpenAI-compatible endpoint + benchmark report.
+
+\subsubsection*{M10. Retrieval-Augmented Generation \hfill \normalfont\small 3 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Embedding models (bi-encoders), contrastive training, cross-encoder rerankers
+  \todo Chunking code and problems; metadata (topic, difficulty, pattern)
+  \todo Vector indexes (HNSW), hybrid search (BM25 + dense), contextual retrieval
+  \todo RAG evaluation: recall@$k$, MRR, faithfulness, answer correctness
+  \todo Optional: fine-tune an embedding model on CodeSearchNet Java
+\end{checklist}
+\mhead{Lab} Index all problems + editorial patterns in pgvector or Qdrant; retrieve similar solved problems as context; measure effect on pass@1 and hint quality (\textbf{RQ3}).
+\mhead{Deliverable} \texttt{recursia-rag} service with retrieval eval set.
+
+\subsubsection*{M11. Agents, Tools \& MCP \hfill \normalfont\small 3 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Function calling, JSON schemas, constrained/structured decoding
+  \todo Agent loops: ReAct, self-debugging (generate $\to$ run $\to$ read errors $\to$ fix)
+  \todo Context management, memory, sub-agents; when \emph{not} to use an agent
+  \todo \textbf{Model Context Protocol}: servers, tools, resources; security (least privilege, prompt injection)
+\end{checklist}
+\mhead{Lab} Agent with tools \texttt{compile\_java}, \texttt{run\_tests}, \texttt{search\_similar}; MCP server exposing the \texttt{recursia} problem bank; measure loop vs single-shot (\textbf{RQ5}).
+\mhead{Deliverable} \texttt{recursia-agent} + \texttt{recursia-mcp}.
+
+% ------------------------------------------------------------------
+\subsection*{Stage V --- Product \& Research}
+\addcontentsline{toc}{subsection}{Stage V --- Product and Research}
+
+\subsubsection*{M12. Spring Boot Integration \& LLMOps \hfill \normalfont\small 3 weeks}
+\mhead{Concepts to understand}
+\begin{checklist}
+  \todo Spring AI: \texttt{ChatClient}, OpenAI-compatible endpoints, prompt templates, structured output to records
+  \todo Streaming responses (SSE / WebFlux), timeouts, retries, circuit breakers
+  \todo Caching (Redis semantic/exact cache), rate limiting, cost tracking
+  \todo Observability: OpenTelemetry traces of prompts and tool calls; Langfuse
+  \todo Guardrails: input validation, prompt-injection defence, output checks
+  \todo Online evaluation: user feedback, A/B tests between model versions
+\end{checklist}
+\mhead{Lab} \texttt{recursia-api} (Spring Boot 3): \texttt{/hint}, \texttt{/explain}, \texttt{/review}, \texttt{/similar}; switchable backend (local Ollama vs vLLM vs commercial API).
+\mhead{Deliverable} Dockerised service + small web UI + dashboards.
+
+\subsubsection*{M13. Research Write-up \& Release \hfill \normalfont\small 3 weeks}
+\begin{checklist}
+  \todo Re-run all experiments with fixed seeds; collect results for RQ1--RQ6
+  \todo Write a technical report in LaTeX (abstract, method, data, results, limitations)
+  \todo Publish model + dataset cards on HF Hub; public demo
+  \todo Optional stretch: interpretability (logit lens, attention patterns, linear probes for ``algorithm type'')
+\end{checklist}
+\mhead{Deliverable} \emph{Recursia-LM Technical Report} (PDF) + released artefacts.
+
+%===================================================================
+\section{Timeline (about 12 months at 1.5--2 h/day)}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Months} & \textbf{Modules} & \textbf{Milestone} \\
+\midrule
+1--2 & M0, M1 & Autograd engine; MLP language model \\
+2--3 & M2, M3 & Own tokenizer; modern GPT trained on TinyStories \\
+4 & M4 & \textbf{Milestone A:} Recursia-Nano + scaling plot \\
+5--6 & M5, M6 & \textbf{Milestone B:} eval harness + baselines \\
+6--7 & M7 & \textbf{Milestone C:} Recursia-LM-SFT \\
+8--9 & M8 & \textbf{Milestone D:} DPO vs GRPO study \\
+9--10 & M9, M10 & Served quantised model + RAG \\
+10--11 & M11, M12 & \textbf{Milestone E:} agent + Spring Boot app live \\
+12 & M13 & \textbf{Milestone F:} technical report \& release \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%===================================================================
+\section{Experiment Matrix}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{l X X l}
+\toprule
+\textbf{RQ} & \textbf{Variants} & \textbf{Metric} & \textbf{Module} \\
+\midrule
+RQ1 & base + prompt vs SFT (LoRA, QLoRA) & Java pass@1, judge score & M5, M7 \\
+RQ2 & SFT $\to$ DPO vs SFT $\to$ GRPO (equal GPU-hours) & pass@1, pass@10 & M8 \\
+RQ3 & none / RAG / SFT / SFT + RAG & pass@1, hint quality & M10 \\
+RQ4 & fp16 / int8 / 4-bit (AWQ, GGUF Q4) & pass@1, tokens/s, memory & M9 \\
+RQ5 & single-shot vs agent loop (1, 3, 5 iterations) & pass@1, cost per solve & M11 \\
+RQ6 & 5M / 20M / 50M params $\times$ token budgets & val loss, compile rate & M4 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%===================================================================
+\section{Core Reading List}
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{7.5cm} >{\raggedright\arraybackslash}p{7.8cm}}
+\toprule
+\textbf{Paper / resource} & \textbf{Why} \\
+\midrule
+\endhead
+Karpathy, \emph{Neural Networks: Zero to Hero} & M1--M3 backbone \\
+Vaswani et al.\ 2017, \emph{Attention Is All You Need} & The transformer \\
+Radford et al.\ 2019 (GPT-2); Brown et al.\ 2020 (GPT-3) & Decoder-only LMs, in-context learning \\
+Su et al.\ 2021, \emph{RoFormer} (RoPE) & Positional encoding \\
+Kaplan et al.\ 2020; Hoffmann et al.\ 2022 (Chinchilla) & Scaling laws \\
+Touvron et al.\ 2023, \emph{LLaMA} & Modern architecture choices \\
+Dao et al.\ 2022, \emph{FlashAttention} & IO-aware attention \\
+Chen et al.\ 2021, \emph{Evaluating LLMs Trained on Code} (Codex) & HumanEval, pass@$k$ \\
+Li et al.\ 2022, \emph{AlphaCode} & Competitive programming, CodeContests \\
+Gunasekar et al.\ 2023, \emph{Textbooks Are All You Need} & Synthetic data for code \\
+Wei et al.\ 2022, \emph{Chain-of-Thought Prompting} & Reasoning \\
+Hu et al.\ 2021, \emph{LoRA}; Dettmers et al.\ 2023, \emph{QLoRA} & Efficient fine-tuning \\
+Ouyang et al.\ 2022, \emph{InstructGPT} & RLHF \\
+Bai et al.\ 2022, \emph{Constitutional AI} & AI feedback \\
+Rafailov et al.\ 2023, \emph{DPO} & Preference optimisation \\
+Shao et al.\ 2024, \emph{DeepSeekMath} (GRPO); DeepSeek-AI 2025, \emph{DeepSeek-R1} & RL with verifiable rewards \\
+Kwon et al.\ 2023, \emph{PagedAttention} (vLLM) & Serving \\
+Leviathan et al.\ 2023, \emph{Speculative Decoding} & Fast inference \\
+Lewis et al.\ 2020, \emph{RAG} & Retrieval augmentation \\
+Yao et al.\ 2023, \emph{ReAct}; Chen et al.\ 2023, \emph{Teaching LLMs to Self-Debug} & Agents, code repair \\
+Jain et al.\ 2024, \emph{LiveCodeBench} & Contamination-free evaluation \\
+Raschka, \emph{Build a Large Language Model (From Scratch)} & Book companion \\
+Hugging Face \emph{LLM Course}; Spring AI reference docs & Practical tooling \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+%===================================================================
+\section{Mastery Checklist}
+By the end you should be able to, without notes:
+\begin{checklist}
+  \todo Derive and implement attention, backprop through it, and a KV cache
+  \todo Train a tokenizer and a small LM from scratch and explain its loss curve
+  \todo Design an uncontaminated evaluation and report results with confidence intervals
+  \todo Choose between prompting, RAG, SFT, DPO and RL for a new problem, and justify it
+  \todo Run LoRA/QLoRA SFT and GRPO with verifiable rewards on free-tier GPUs
+  \todo Quantise and serve a model, and explain its latency profile
+  \todo Build a safe tool-using agent and an MCP server
+  \todo Integrate an LLM into a Spring Boot service with streaming, caching and tracing
+  \todo Write a technical report a researcher would take seriously
+\end{checklist}
+
+\vfill
+\noindent{\color{muted}\small Next step (to be defined): repository layout, environment setup and
+the detailed week-by-week plan for Stage I. Track progress by changing \texttt{\textbackslash todo}
+to \texttt{\textbackslash done} and recompiling.}
 
 \end{document}
