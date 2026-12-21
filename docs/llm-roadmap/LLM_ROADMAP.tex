@@ -1,0 +1,172 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{muted}{HTML}{555555}
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+% Checkbox list: change \todo to \done when an item is finished
+\newcommand{\todo}{\item[$\square$]}
+\newcommand{\done}{\item[$\boxtimes$]}
+\newenvironment{checklist}{\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=4pt]}{\end{itemize}}
+\newcommand{\build}[1]{\textbf{\color{accent}Build:} #1}
+\newcommand{\phasemeta}[1]{\par{\color{muted}\small #1}\par\smallskip}
+
+\title{\color{accent}\textbf{LLM Roadmap} \\ \large 2026 Edition}
+\author{Rahul}
+\date{Last updated: 21 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent A practical, checkbox-driven plan to go from Java/Spring Boot backend developer to
+\textbf{LLM / AI application engineer}, with optional depth into how models are trained.
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Builder track} (recommended): Phases 0 $\to$ 1 (lite) $\to$ 2 (lite) $\to$ 4 $\to$ 5 $\to$ 6 \quad ($\sim$3--4 months at 1--2\,h/day)
+  \item \textbf{Full track}: all phases \quad ($\sim$6--9 months)
+\end{itemize}
+\noindent To mark progress, change \verb|\todo| to \verb|\done| and recompile.
+
+%-------------------------------------------------------------------
+\section{Phase 0 --- Prerequisites}
+\phasemeta{2--4 weeks}
+\begin{checklist}
+  \todo Python: numpy, pandas, enough to read PyTorch code
+  \todo Linear algebra: vectors, matrix multiplication, dot product
+  \todo Probability: softmax, cross-entropy, sampling
+  \todo Calculus: gradients, chain rule
+  \todo Tooling: Jupyter, Git, a free GPU notebook (Colab / Kaggle)
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{Phase 1 --- ML \& Deep Learning Basics}
+\phasemeta{3--5 weeks}
+\begin{checklist}
+  \todo Supervised learning, loss functions, overfitting, train/val/test splits
+  \todo Neural networks, backpropagation, optimizers (SGD, Adam)
+  \todo PyTorch: tensors, autograd, \texttt{nn.Module}, training loops
+  \todo Watch: Karpathy --- \emph{Neural Networks: Zero to Hero} (start with \texttt{micrograd})
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{Phase 2 --- NLP \& Transformers}
+\phasemeta{4--6 weeks}
+\begin{checklist}
+  \todo Tokenization (BPE, SentencePiece) and embeddings
+  \todo Why attention replaced RNNs/LSTMs
+  \todo Transformer internals: self-attention, multi-head, positional encoding (RoPE), layer norm, residuals
+  \todo Decoder-only (GPT-style) vs encoder-only (BERT) vs encoder-decoder (T5)
+  \todo Read: \emph{Attention Is All You Need}; Jay Alammar --- \emph{The Illustrated Transformer}
+  \todo \build{nanoGPT / ``Let's build GPT from scratch''}
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{Phase 3 --- How LLMs Are Trained}
+\phasemeta{3--4 weeks}
+\begin{checklist}
+  \todo Pretraining: next-token prediction, scaling laws, data pipelines
+  \todo Post-training: SFT, RLHF, DPO, constitutional / AI-feedback methods
+  \todo Reasoning models: test-time compute, extended thinking, RL on verifiable rewards
+  \todo Inference: KV cache, temperature, top-$k$ / top-$p$, long context windows
+  \todo Efficiency: quantization (INT8 / 4-bit / GGUF), FlashAttention, Mixture of Experts, speculative decoding
+  \todo Read: Hugging Face \emph{LLM Course}; Raschka --- \emph{Build a Large Language Model (From Scratch)}
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{\texorpdfstring{Phase 4 --- Building with LLMs \hfill {\normalsize\color{muted}most important}}{Phase 4 --- Building with LLMs}}
+\phasemeta{4--6 weeks}
+\begin{checklist}
+  \todo Call a frontier model API (Claude, OpenAI, Gemini): messages, system prompts, streaming, token costs
+  \todo Prompt engineering: few-shot, step-by-step reasoning, XML-tagged context, structured (JSON) outputs
+  \todo Prompt caching and batch APIs for cost control
+  \todo Embeddings + vector stores: pgvector, Qdrant, MongoDB Atlas Vector Search, Redis vector search
+  \todo RAG pipeline: chunking $\to$ embedding $\to$ retrieval $\to$ reranking $\to$ generation
+  \todo Hybrid search (BM25 + vectors) and contextual retrieval
+  \todo Java stack: \textbf{Spring AI} or \textbf{LangChain4j}; Python stack: LangChain / LlamaIndex
+  \todo \build{``Chat with my journal'' RAG feature in journalApp}
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{Phase 5 --- Agents \& Tool Use}
+\phasemeta{3--4 weeks}
+\begin{checklist}
+  \todo Function / tool calling and the agent loop (observe $\to$ think $\to$ act)
+  \todo \textbf{MCP (Model Context Protocol)}: write an MCP server exposing your own service as tools
+  \todo Agent SDKs and coding agents (e.g.\ Claude Agent SDK, Claude Code): planning, tool use, context management
+  \todo Memory, context management, sub-agents / multi-agent patterns
+  \todo Computer / browser-use agents (awareness level)
+  \todo \build{``Where's my order?'' agent for blinkit-clone calling order + delivery microservices as tools}
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{Phase 6 --- Production LLMOps}
+\phasemeta{ongoing}
+\begin{checklist}
+  \todo Evals: golden datasets, LLM-as-judge, prompt regression tests in CI
+  \todo Observability: Langfuse / LangSmith / OpenTelemetry traces
+  \todo Cost \& latency: caching, batching, model routing (small model first, escalate to large)
+  \todo Safety: prompt-injection defenses, guardrails, PII handling, least-privilege tools
+  \todo Self-hosting open models: Ollama (local), vLLM / TGI (serving)
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{\texorpdfstring{Phase 7 --- Fine-Tuning \hfill {\normalsize\color{muted}optional}}{Phase 7 --- Fine-Tuning}}
+\phasemeta{3--4 weeks}
+\begin{checklist}
+  \todo Know when to fine-tune vs.\ when prompting / RAG is enough (usually it is)
+  \todo LoRA / QLoRA with Hugging Face PEFT, Unsloth, or Axolotl
+  \todo Preference tuning (DPO) on a small dataset
+  \todo \build{QLoRA fine-tune of a small (1--8B) open model on Colab}
+\end{checklist}
+
+%-------------------------------------------------------------------
+\section{Project Ladder}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{c X l c}
+\toprule
+\textbf{\#} & \textbf{Project} & \textbf{Skills} & \textbf{Done} \\
+\midrule
+1 & Bigram $\to$ nanoGPT on Shakespeare & Transformer internals & $\square$ \\
+2 & CLI chatbot with streaming & APIs, prompts & $\square$ \\
+3 & RAG over PDFs / docs & Embeddings, vector DB & $\square$ \\
+4 & Spring AI + RAG in journalApp & Production integration & $\square$ \\
+5 & MCP server for recursia (list / explain DSA problems) & MCP, tool design & $\square$ \\
+6 & Tool-using agent over blinkit-clone microservices & Agents & $\square$ \\
+7 & Eval harness + tracing dashboard & LLMOps & $\square$ \\
+8 & QLoRA fine-tune & Training & $\square$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%-------------------------------------------------------------------
+\section{Weekly Rhythm}
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Mon--Thu:} one concept + notes (45 min) and hands-on coding (45 min)
+  \item \textbf{Fri:} build on the current project
+  \item \textbf{Weekend:} one paper / blog post, and keep DSA practice going in this repo
+\end{itemize}
+
+%-------------------------------------------------------------------
+\section{Staying Current}
+The field moves fast --- revisit this plan every quarter.
+\begin{itemize}[itemsep=1pt]
+  \item Model provider docs \& changelogs (Anthropic, OpenAI, Google)
+  \item Hugging Face daily papers, arXiv
+  \item Karpathy, Simon Willison's blog, Latent Space podcast
+\end{itemize}
+
+\end{document}
