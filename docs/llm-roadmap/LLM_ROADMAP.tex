@@ -21,13 +21,15 @@
 \definecolor{course}{HTML}{6A1B9A}
 \definecolor{read}{HTML}{1565C0}
 \definecolor{book}{HTML}{8E6E00}
+\definecolor{paper}{HTML}{00695C}
 \definecolor{muted}{HTML}{5F5F5F}
 \definecolor{boxbg}{HTML}{F3F6FA}
+\definecolor{trackbg}{HTML}{FFF8E7}
 
 \titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\large\bfseries\color{accent}}{}{0em}{}
 \titlespacing*{\section}{0pt}{14pt}{6pt}
-\titlespacing*{\subsection}{0pt}{12pt}{3pt}
+\titlespacing*{\subsection}{0pt}{14pt}{3pt}
 \setcounter{tocdepth}{2}
 
 % ---------- checklist: change \todo to \done when finished ----------
@@ -42,9 +44,24 @@
 \newcommand{\COURSE}{\rtag{course}{COURSE}}
 \newcommand{\READ}{\rtag{read}{READ}}
 \newcommand{\BOOK}{\rtag{book}{BOOK}}
+\newcommand{\PAPER}{\rtag{paper}{PAPER}}
+\newcommand{\MUST}{\rtag{paper}{$\bigstar$ PAPER}}
+
 % \res{TAG}{title}{url}{why / which part}
 \newcommand{\res}[4]{\item[#1] \textbf{\href{#3}{#2}} --- #4\\[-1pt]{\scriptsize\color{muted}\url{#3}}}
-\newenvironment{resources}{\par\smallskip\noindent\textbf{Resources}\begin{itemize}[leftmargin=4.6em,labelsep=0.5em,itemsep=2pt,topsep=2pt]}{\end{itemize}}
+% \step{TAG}{title}{url}{what to do}
+\newcommand{\step}[4]{\item #1\ \textbf{\href{#3}{#2}} --- #4\\[-1pt]{\scriptsize\color{muted}\url{#3}}}
+
+% Main track: one source, followed in order (video -> its code -> its notes)
+\newtcolorbox{trackbox}[1]{colback=trackbg,colframe=book!50,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=6pt,top=3pt,bottom=3pt,
+  title={\small\bfseries Main track --- #1 \hfill \normalfont follow in order},
+  coltitle=black,colbacktitle=book!18,fonttitle=\small}
+\newenvironment{track}[1]{\begin{trackbox}{#1}\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.6em,itemsep=3pt,topsep=0pt]}{\end{enumerate}\end{trackbox}}
+
+\newenvironment{extras}{\par\smallskip\noindent\textbf{Extras} {\small\color{muted}(optional: if something did not click, or to go deeper)}\begin{itemize}[leftmargin=4.6em,labelsep=0.5em,itemsep=2pt,topsep=2pt]}{\end{itemize}}
+\newenvironment{papers}{\par\smallskip\noindent\textbf{Key papers}\begin{itemize}[leftmargin=5.6em,labelsep=0.5em,itemsep=2pt,topsep=2pt]}{\end{itemize}}
+\newenvironment{resources}{\par\smallskip\begin{itemize}[leftmargin=4.6em,labelsep=0.5em,itemsep=2pt,topsep=2pt]}{\end{itemize}}
 
 \newcommand{\week}[3]{\subsection{Week #1 --- #2 \hfill{\normalsize\normalfont\color{muted}#3}}}
 \newcommand{\learn}{\par\noindent\textbf{Understand}}
@@ -57,7 +74,7 @@
 \title{\color{accent}\textbf{LLM Learning Roadmap} \\[4pt]
 \Large 16 Weeks, for a Working Professional}
 \author{Rahul}
-\date{Version 3.0 --- 21 December 2026}
+\date{Version 3.2 --- 21 December 2026}
 
 \begin{document}
 \maketitle
@@ -67,14 +84,19 @@
 \begin{itemize}[itemsep=1pt,topsep=2pt,leftmargin=1.2em]
   \item \textbf{Time:} about \textbf{10 hours per week} --- 1\,h on weekdays (watch / read) and
         2--3\,h on Saturday and Sunday (code). 16 weeks $\approx$ 4 months.
-  \item \textbf{Depth over breadth:} only the important topics, but each one understood properly.
-        Every week has a hands-on task and self-check questions; you are done with a week when you
-        can answer them without notes.
-  \item \textbf{Resources:} the \emph{first} resource in each week is the main one --- follow it.
-        The rest are for going deeper or if the first one did not click.
-        Tags: \VID\ \COURSE\ \CODE\ \READ\ \BOOK\ (books are optional reference only).
+  \item \textbf{One main track per week:} each week is built around \emph{one source} whose
+        video, code and notes belong together --- e.g.\ watch Karpathy's video, code along in
+        \emph{that video's} GitHub repo, then read \emph{its} notes. Follow the steps in order.
+        You only need the main track to finish the week.
+  \item \textbf{Extras:} other good resources on the same topic, only if something did not click
+        or you want more depth.
+  \item \textbf{Key papers:} \MUST\ is the one paper to read that week (after the main track);
+        \PAPER\ entries are optional. Read in passes: abstract + figures first, then the method;
+        skip proofs on a first read.
+  \item \textbf{Tags:} \VID\ \CODE\ \READ\ \COURSE\ \BOOK\ (books are optional reference only).
   \item \textbf{Progress:} change \texttt{\textbackslash todo} to \texttt{\textbackslash done}
-        in the \texttt{.tex} file and recompile.
+        in the \texttt{.tex} file and recompile. Every week ends with a hands-on task and
+        self-check questions --- you are done when you can answer them without notes.
 \end{itemize}
 \end{note}
 
@@ -86,26 +108,29 @@
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{l l X}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.2cm}}
 \toprule
-\textbf{Phase} & \textbf{Weeks} & \textbf{You will understand} \\
+\textbf{Week} & \textbf{Topic} & \textbf{Main track} & \textbf{Format} \\
 \midrule
-1. How LLMs work inside & 1--6 & Neural nets, backprop, attention, the transformer, tokenization, training, inference --- by building a small GPT yourself \\
-2. Adapting LLMs & 7--10 & Using models well, evaluating them, fine-tuning (LoRA/QLoRA), alignment (RLHF, DPO, GRPO / reasoning) \\
-3. Building with LLMs & 11--15 & RAG, agents \& tool use (MCP), local serving \& quantisation, Spring Boot integration, production basics \\
-Buffer & 16 & Catch up, revise, recap notes \\
+1 & Big picture \& math & Karpathy; 3Blue1Brown & video + written lessons \\
+2 & Neural nets \& backprop & Karpathy --- micrograd & video + repo + notebook \\
+3 & Language modelling basics & Karpathy --- makemore & video + repo + notebooks \\
+4 & Attention \& transformer & 3Blue1Brown, then Karpathy --- Let's build GPT & lessons; video + repo \\
+5 & Tokenization & Karpathy --- GPT Tokenizer & video + repo + written lecture \\
+6 & Training \& inference & Karpathy --- Reproduce GPT-2 & video + step-by-step repo \\
+7 & Using LLMs \& prompting & Anthropic & guide + notebooks \\
+8 & Evaluation & Hamel Husain; EvalPlus & article + code \\
+9 & Fine-tuning (LoRA/QLoRA) & Hugging Face & course chapter + notebooks \\
+10 & Alignment \& reasoning & Sebastian Raschka & article + code notebooks \\
+11 & Embeddings \& RAG & LangChain --- RAG From Scratch & videos + notebooks \\
+12 & Agents, tools, MCP & Anthropic & article + cookbook code \\
+13 & Local serving \& quantisation & Maarten Grootendorst; Ollama & visual article + tools \\
+14 & Spring Boot + LLM & Spring AI & docs + examples + videos \\
+15 & Production basics & OWASP; Langfuse & guide + tool \\
+16 & Buffer \& revision & --- & --- \\
 \bottomrule
 \end{tabularx}
 \end{center}
-
-\subsection{The five resources to keep coming back to}
-\begin{resources}
-\res{\VID}{Andrej Karpathy --- Neural Networks: Zero to Hero}{https://karpathy.ai/zero-to-hero.html}{the single best path to understand LLMs from scratch, in code. Backbone of weeks 2--6.}
-\res{\VID}{3Blue1Brown --- Neural Networks series}{https://www.3blue1brown.com/topics/neural-networks}{the best visual intuition for backprop, attention and transformers.}
-\res{\CODE}{Sebastian Raschka --- LLMs-from-scratch}{https://github.com/rasbt/LLMs-from-scratch}{clean notebooks covering a GPT end to end, including fine-tuning and DPO.}
-\res{\COURSE}{Hugging Face --- LLM Course}{https://huggingface.co/learn/llm-course}{the practical tooling: transformers, datasets, fine-tuning.}
-\res{\CODE}{Maxime Labonne --- LLM Course (roadmap repo)}{https://github.com/mlabonne/llm-course}{a curated map of the field with notebooks; use it when you want ``what next''.}
-\end{resources}
 
 %===================================================================
 \section{Phase 1 --- How LLMs Work Inside (Weeks 1--6)}
@@ -118,12 +143,19 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Derivatives, gradients, the chain rule
   \todo Probability: softmax, log-probabilities, cross-entropy
 \end{checklist}
-\begin{resources}
-\res{\VID}{Karpathy --- Deep Dive into LLMs like ChatGPT}{https://www.youtube.com/watch?v=7xTGNNLPyMI}{3.5 h, the full lifecycle of a modern LLM. Watch first.}
-\res{\VID}{Karpathy --- Intro to Large Language Models}{https://www.youtube.com/watch?v=zjkBMFhNj_g}{1 h, shorter alternative/companion.}
-\res{\VID}{3Blue1Brown --- Essence of Linear Algebra}{https://www.3blue1brown.com/topics/linear-algebra}{chapters 1--4 and 9 are enough.}
-\res{\VID}{3Blue1Brown --- Essence of Calculus}{https://www.3blue1brown.com/topics/calculus}{chapters 1--4 (derivatives, chain rule).}
-\end{resources}
+\begin{track}{Karpathy (big picture), then 3Blue1Brown (math)}
+\step{\VID}{Karpathy --- Deep Dive into LLMs like ChatGPT}{https://www.youtube.com/watch?v=7xTGNNLPyMI}{3.5 h; the full lifecycle of a modern LLM. Take notes.}
+\step{\VID}{3Blue1Brown --- Essence of Linear Algebra}{https://www.3blue1brown.com/topics/linear-algebra}{chapters 1--4 and 9; each lesson page has the video \emph{and} a written version.}
+\step{\VID}{3Blue1Brown --- Essence of Calculus}{https://www.3blue1brown.com/topics/calculus}{chapters 1--4 (derivatives, chain rule), same video + text format.}
+\end{track}
+\begin{extras}
+\res{\VID}{Karpathy --- Intro to Large Language Models}{https://www.youtube.com/watch?v=zjkBMFhNj_g}{1 h; shorter overview.}
+\res{\VID}{StatQuest --- YouTube channel}{https://www.youtube.com/@statquest}{gentle explanations of softmax, cross-entropy, etc.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Brown et al.\ 2020 --- Language Models are Few-Shot Learners (GPT-3)}{https://arxiv.org/abs/2005.14165}{scale and in-context learning.}
+\res{\PAPER}{Ouyang et al.\ 2022 --- Training Language Models to Follow Instructions with Human Feedback (InstructGPT)}{https://arxiv.org/abs/2203.02155}{how a base model becomes an assistant.}
+\end{papers}
 \handson{Write softmax and cross-entropy in numpy, including the numerically stable version.}
 \selfcheck{Why subtract the max before softmax? Why is minimising cross-entropy the same as maximising likelihood?}
 
@@ -134,13 +166,21 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Neurons, layers, activations, loss, gradient descent
   \todo PyTorch basics: tensors, autograd, \texttt{nn.Module}, training loop
 \end{checklist}
-\begin{resources}
-\res{\VID}{Karpathy --- The spelled-out intro to neural networks and backpropagation (micrograd)}{https://www.youtube.com/watch?v=VMj-3S1tku0}{code along; the most important video of the roadmap.}
-\res{\CODE}{karpathy/micrograd}{https://github.com/karpathy/micrograd}{reference code for the video.}
-\res{\VID}{3Blue1Brown --- Neural Networks, chapters 1--4}{https://www.3blue1brown.com/topics/neural-networks}{intuition for what backprop is doing.}
-\res{\COURSE}{PyTorch --- Learn the Basics}{https://pytorch.org/tutorials/beginner/basics/intro.html}{official, short, enough PyTorch to start.}
-\res{\COURSE}{Daniel Bourke --- Learn PyTorch for Deep Learning}{https://www.learnpytorch.io/}{if you want more PyTorch practice (chapters 0--2).}
-\end{resources}
+\begin{track}{Andrej Karpathy --- micrograd}
+\step{\VID}{The spelled-out intro to neural networks and backpropagation: building micrograd}{https://www.youtube.com/watch?v=VMj-3S1tku0}{watch once, then watch again while coding along.}
+\step{\CODE}{karpathy/micrograd}{https://github.com/karpathy/micrograd}{the code written in the video; compare with yours.}
+\step{\CODE}{nn-zero-to-hero --- lecture notebooks}{https://github.com/karpathy/nn-zero-to-hero/tree/master/lectures}{the exact notebook from the video, plus exercises (\texttt{micrograd} folder).}
+\step{\READ}{3Blue1Brown --- Backpropagation (lesson)}{https://www.3blue1brown.com/lessons/backpropagation}{written + visual explanation of what you just built.}
+\end{track}
+\begin{extras}
+\res{\READ}{3Blue1Brown --- Backpropagation calculus}{https://www.3blue1brown.com/lessons/backpropagation-calculus}{the math behind it.}
+\res{\COURSE}{PyTorch --- Learn the Basics}{https://pytorch.org/tutorials/beginner/basics/intro.html}{official, short PyTorch intro.}
+\res{\COURSE}{Daniel Bourke --- Learn PyTorch for Deep Learning}{https://www.learnpytorch.io/}{more PyTorch practice (chapters 0--2).}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Kingma \& Ba 2014 --- Adam: A Method for Stochastic Optimization}{https://arxiv.org/abs/1412.6980}{the optimiser behind almost every LLM.}
+\res{\PAPER}{Loshchilov \& Hutter 2017 --- Decoupled Weight Decay Regularization (AdamW)}{https://arxiv.org/abs/1711.05101}{why AdamW is the default.}
+\end{papers}
 \handson{Rebuild micrograd from memory; train a tiny MLP on a toy dataset; then the same in PyTorch.}
 \selfcheck{Derive $\partial\mathcal{L}/\partial z = \mathrm{softmax}(z) - y$ on paper. What does \texttt{loss.backward()} actually compute?}
 
@@ -151,11 +191,20 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Training vs validation loss, overfitting, learning rate
   \todo Activations \& initialisation, BatchNorm vs LayerNorm (why normalisation)
 \end{checklist}
-\begin{resources}
-\res{\VID}{Karpathy --- makemore Parts 1--3}{https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ}{bigram, MLP, activations \& BatchNorm (videos 2--4 of the playlist).}
-\res{\CODE}{karpathy/nn-zero-to-hero}{https://github.com/karpathy/nn-zero-to-hero}{notebooks for every lecture.}
-\res{\VID}{StatQuest --- Neural Networks / Deep Learning playlist}{https://www.youtube.com/@statquest}{very gentle explanations if a concept feels hard.}
-\end{resources}
+\begin{track}{Andrej Karpathy --- makemore}
+\step{\VID}{Neural Networks: Zero to Hero playlist --- makemore Parts 1--3}{https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ}{videos 2--4: bigram, MLP, activations \& BatchNorm.}
+\step{\CODE}{karpathy/makemore}{https://github.com/karpathy/makemore}{the full makemore implementation the videos build towards.}
+\step{\CODE}{nn-zero-to-hero --- lecture notebooks}{https://github.com/karpathy/nn-zero-to-hero/tree/master/lectures}{the notebook for each makemore video, with exercises (\texttt{makemore} folder).}
+\end{track}
+\begin{extras}
+\res{\READ}{Zero to Hero --- course page}{https://karpathy.ai/zero-to-hero.html}{syllabus with links to every video and notebook.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Bengio et al.\ 2003 --- A Neural Probabilistic Language Model}{https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf}{the original neural LM, exactly what makemore builds.}
+\res{\PAPER}{Ioffe \& Szegedy 2015 --- Batch Normalization}{https://arxiv.org/abs/1502.03167}{normalisation for training stability.}
+\res{\PAPER}{Ba et al.\ 2016 --- Layer Normalization}{https://arxiv.org/abs/1607.06450}{the normalisation transformers use.}
+\res{\PAPER}{He et al.\ 2015 --- Delving Deep into Rectifiers (Kaiming init)}{https://arxiv.org/abs/1502.01852}{weight initialisation.}
+\end{papers}
 \handson{Train the character-level MLP language model on a list of names (or Java identifiers) and sample from it.}
 \selfcheck{Why is a randomly initialised model's loss around $\ln(\text{vocab size})$?}
 
@@ -166,47 +215,73 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Multi-head attention; residual connections; LayerNorm; feed-forward block
   \todo Positional information (sinusoidal, RoPE --- intuition)
 \end{checklist}
-\begin{resources}
-\res{\VID}{3Blue1Brown --- Transformers \& Attention (Neural Networks ch.\ 5--7)}{https://www.3blue1brown.com/topics/neural-networks}{watch before coding; the best visual explanation.}
-\res{\VID}{Karpathy --- Let's build GPT: from scratch, in code, spelled out}{https://www.youtube.com/watch?v=kCc8FmEb1nY}{the core video of the roadmap. Code along fully.}
+\begin{track}{3Blue1Brown (intuition), then Andrej Karpathy --- Let's build GPT}
+\step{\READ}{3Blue1Brown --- Transformers, the tech behind LLMs (lesson)}{https://www.3blue1brown.com/lessons/gpt}{video + written lesson.}
+\step{\READ}{3Blue1Brown --- Attention in transformers (lesson)}{https://www.3blue1brown.com/lessons/attention}{video + written lesson; the best visual explanation.}
+\step{\VID}{Karpathy --- Let's build GPT: from scratch, in code, spelled out}{https://www.youtube.com/watch?v=kCc8FmEb1nY}{the core video of the roadmap. Code along fully.}
+\step{\CODE}{karpathy/ng-video-lecture}{https://github.com/karpathy/ng-video-lecture}{the code from the video (\texttt{bigram.py} $\to$ \texttt{gpt.py}).}
+\end{track}
+\begin{extras}
+\res{\READ}{3Blue1Brown --- How might LLMs store facts (MLP lesson)}{https://www.3blue1brown.com/lessons/mlp}{the feed-forward half of the block.}
 \res{\READ}{Jay Alammar --- The Illustrated Transformer}{https://jalammar.github.io/illustrated-transformer/}{diagrams of every step.}
 \res{\CODE}{Transformer Explainer (interactive)}{https://poloclub.github.io/transformer-explainer/}{run GPT-2 in the browser and inspect attention.}
-\res{\CODE}{LLM Visualization (3D)}{https://bbycroft.net/llm}{walk through every matrix multiplication of a GPT.}
-\res{\READ}{Vaswani et al.\ --- Attention Is All You Need}{https://arxiv.org/abs/1706.03762}{the original paper; read after the videos.}
-\end{resources}
-\handson{Implement a GPT from the video and train it on Shakespeare (Colab/Kaggle GPU or your Mac).}
+\res{\CODE}{LLM Visualization (3D)}{https://bbycroft.net/llm}{every matrix multiplication of a GPT, animated.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Vaswani et al.\ 2017 --- Attention Is All You Need}{https://arxiv.org/abs/1706.03762}{the transformer.}
+\res{\PAPER}{Bahdanau et al.\ 2014 --- Neural Machine Translation by Jointly Learning to Align and Translate}{https://arxiv.org/abs/1409.0473}{where attention came from.}
+\res{\PAPER}{Radford et al.\ 2019 --- Language Models are Unsupervised Multitask Learners (GPT-2)}{https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf}{the decoder-only model you are building.}
+\end{papers}
+\handson{Implement the GPT from the video and train it on Shakespeare (Colab/Kaggle GPU or your Mac).}
 \selfcheck{Why divide by $\sqrt{d_k}$? What breaks without the causal mask? Without residual connections?}
 
-\week{5}{Tokenization \& a Real GPT Codebase}{$\sim$10 h}
+\week{5}{Tokenization}{$\sim$9 h}
 \learn
 \begin{checklist}
   \todo Byte-Pair Encoding (BPE); vocab size trade-offs; special tokens; chat templates
   \todo Why tokenization causes odd LLM behaviour (spelling, arithmetic, code whitespace)
-  \todo Reading a real, minimal GPT training codebase
 \end{checklist}
-\begin{resources}
-\res{\VID}{Karpathy --- Let's build the GPT Tokenizer}{https://www.youtube.com/watch?v=zduSFxRajkE}{BPE from scratch.}
-\res{\CODE}{karpathy/minbpe}{https://github.com/karpathy/minbpe}{the tokenizer code.}
+\begin{track}{Andrej Karpathy --- Let's build the GPT Tokenizer}
+\step{\VID}{Let's build the GPT Tokenizer}{https://www.youtube.com/watch?v=zduSFxRajkE}{BPE from scratch.}
+\step{\CODE}{karpathy/minbpe}{https://github.com/karpathy/minbpe}{the code from the video; do \texttt{exercise.md} in the repo.}
+\step{\READ}{minbpe --- lecture.md}{https://github.com/karpathy/minbpe/blob/master/lecture.md}{Karpathy's written notes for the video --- revise from these.}
+\end{track}
+\begin{extras}
 \res{\CODE}{Tiktokenizer (interactive)}{https://tiktokenizer.vercel.app/}{see how different models tokenise Java and Python.}
-\res{\CODE}{karpathy/nanoGPT}{https://github.com/karpathy/nanoGPT}{a small, readable GPT training repo; read \texttt{model.py} and \texttt{train.py}.}
-\res{\READ}{Harvard NLP --- The Annotated Transformer}{https://nlp.seas.harvard.edu/annotated-transformer/}{the paper, line by line in PyTorch (deeper).}
-\end{resources}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Sennrich et al.\ 2015 --- Neural Machine Translation of Rare Words with Subword Units (BPE)}{https://arxiv.org/abs/1508.07909}{byte-pair encoding for language models.}
+\res{\PAPER}{Kudo \& Richardson 2018 --- SentencePiece}{https://arxiv.org/abs/1808.06226}{the tokenizer library used by many open models.}
+\end{papers}
 \handson{Train a small BPE tokenizer on some Java code; compare token counts with GPT-4's tokenizer on Tiktokenizer.}
 \selfcheck{Why do LLMs struggle to count the letters in a word? What is a chat template, concretely?}
 
-\week{6}{How LLMs Are Trained \& Run}{$\sim$10 h}
+\week{6}{How LLMs Are Trained \& Run}{$\sim$11 h}
 \learn
 \begin{checklist}
-  \todo Pretraining at scale: data, mixed precision, scaling laws (compute-optimal training)
+  \todo Training at scale: data, mixed precision, gradient accumulation, scaling laws
   \todo Inference: sampling (temperature, top-$k$, top-$p$), \textbf{KV cache}, why decoding is memory-bound
   \todo Modern architecture tweaks: RMSNorm, SwiGLU, RoPE, grouped-query attention
 \end{checklist}
-\begin{resources}
-\res{\VID}{Karpathy --- Let's reproduce GPT-2 (124M)}{https://www.youtube.com/watch?v=l8pRSuU81PU}{4 h; watch the first half carefully, skim the rest.}
-\res{\CODE}{karpathy/nanochat}{https://github.com/karpathy/nanochat}{a complete small ChatGPT pipeline (tokenizer $\to$ pretrain $\to$ SFT $\to$ RL $\to$ chat UI); read the code to see the whole lifecycle.}
-\res{\COURSE}{Stanford CS336 --- Language Modeling from Scratch}{https://stanford-cs336.github.io/}{go deeper: pick the lectures on architectures, scaling laws and inference.}
-\res{\VID}{Umar Jamil --- LLaMA explained (KV cache, RoPE, GQA)}{https://www.youtube.com/@umarjamilai}{clear deep-dives into modern architecture details.}
-\end{resources}
+\begin{track}{Andrej Karpathy --- Let's reproduce GPT-2}
+\step{\VID}{Let's reproduce GPT-2 (124M)}{https://www.youtube.com/watch?v=l8pRSuU81PU}{4 h; watch the first half carefully, skim the rest.}
+\step{\CODE}{karpathy/build-nanogpt}{https://github.com/karpathy/build-nanogpt}{the video's code, built up \emph{commit by commit} --- step through the git history alongside the video.}
+\step{\CODE}{karpathy/nanochat}{https://github.com/karpathy/nanochat}{the next step: a complete small ChatGPT (tokenizer $\to$ pretrain $\to$ SFT $\to$ RL $\to$ chat UI). Read its README and code to see the whole lifecycle.}
+\end{track}
+\begin{extras}
+\res{\CODE}{karpathy/nanoGPT}{https://github.com/karpathy/nanoGPT}{the classic minimal GPT training repo.}
+\res{\COURSE}{Stanford CS336 --- Language Modeling from Scratch}{https://stanford-cs336.github.io/}{deeper: lectures on architectures, scaling laws, inference.}
+\res{\VID}{Umar Jamil --- YouTube channel}{https://www.youtube.com/@umarjamilai}{deep-dives into LLaMA (KV cache, RoPE, GQA), coded from scratch.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Hoffmann et al.\ 2022 --- Training Compute-Optimal Large Language Models (Chinchilla)}{https://arxiv.org/abs/2203.15556}{how big a model, how much data.}
+\res{\PAPER}{Kaplan et al.\ 2020 --- Scaling Laws for Neural Language Models}{https://arxiv.org/abs/2001.08361}{the first scaling-law study.}
+\res{\PAPER}{Touvron et al.\ 2023 --- LLaMA: Open and Efficient Foundation Language Models}{https://arxiv.org/abs/2302.13971}{modern architecture choices (RMSNorm, SwiGLU, RoPE).}
+\res{\PAPER}{Su et al.\ 2021 --- RoFormer: Rotary Position Embedding}{https://arxiv.org/abs/2104.09864}{RoPE.}
+\res{\PAPER}{Ainslie et al.\ 2023 --- GQA: Grouped-Query Attention}{https://arxiv.org/abs/2305.13245}{smaller KV cache.}
+\res{\PAPER}{Dao et al.\ 2022 --- FlashAttention}{https://arxiv.org/abs/2205.14135}{fast, memory-efficient attention.}
+\res{\PAPER}{Holtzman et al.\ 2019 --- The Curious Case of Neural Text Degeneration}{https://arxiv.org/abs/1904.09751}{top-$p$ (nucleus) sampling.}
+\end{papers}
 \handson{Add a KV cache to your Week 4 GPT; verify identical output and measure the speed-up.}
 \selfcheck{What exactly is stored in the KV cache and how large is it for a 1.5B model at 4k context?}
 
@@ -220,11 +295,15 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Prompting that works: clear instructions, examples, step-by-step reasoning, XML tags, structured JSON output
   \todo Open models with Hugging Face \texttt{transformers}: base vs instruct, chat templates, generation
 \end{checklist}
-\begin{resources}
-\res{\READ}{Anthropic --- Prompt engineering guide}{https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview}{the most practical prompting guide.}
-\res{\CODE}{Anthropic --- courses (prompt engineering, API fundamentals, tool use)}{https://github.com/anthropics/courses}{interactive notebooks.}
-\res{\COURSE}{Hugging Face LLM Course --- chapters 1--3}{https://huggingface.co/learn/llm-course/chapter1/1}{transformers library, tokenizers, using pretrained models.}
-\end{resources}
+\begin{track}{Anthropic (prompting), then Hugging Face (open models)}
+\step{\READ}{Anthropic --- Prompt engineering guide}{https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview}{read the techniques in order.}
+\step{\CODE}{Anthropic --- courses}{https://github.com/anthropics/courses}{the matching notebooks: \emph{API fundamentals} and \emph{Prompt engineering interactive tutorial}.}
+\step{\COURSE}{Hugging Face LLM Course --- chapters 1--3}{https://huggingface.co/learn/llm-course/chapter1/1}{text + short videos + Colab notebooks on every page.}
+\end{track}
+\begin{papers}
+\res{\MUST}{Wei et al.\ 2022 --- Chain-of-Thought Prompting Elicits Reasoning in LLMs}{https://arxiv.org/abs/2201.11903}{why ``think step by step works.}
+\res{\PAPER}{Wang et al.\ 2022 --- Self-Consistency Improves Chain of Thought Reasoning}{https://arxiv.org/abs/2203.11171}{sample several answers, take the majority.}
+\end{papers}
 \handson{Run a small open model (e.g.\ a 0.5--1.5B instruct model) with \texttt{transformers}; compare 3 prompting styles on 10 coding questions.}
 \selfcheck{What is the difference between a base model and an instruct model?}
 
@@ -235,12 +314,19 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Code evaluation: running tests, pass@$k$
   \todo Evaluating your own application: test sets, error analysis, LLM-as-judge
 \end{checklist}
-\begin{resources}
-\res{\READ}{Hamel Husain --- Your AI Product Needs Evals}{https://hamel.dev/blog/posts/evals/}{the best practical guide to evals for applications.}
-\res{\CODE}{EvalPlus (HumanEval+ / MBPP+)}{https://github.com/evalplus/evalplus}{run a real code benchmark on a model.}
+\begin{track}{Hamel Husain (how to think about evals), then EvalPlus (do it)}
+\step{\READ}{Hamel Husain --- Your AI Product Needs Evals}{https://hamel.dev/blog/posts/evals/}{the best practical guide to evals.}
+\step{\CODE}{evalplus/evalplus}{https://github.com/evalplus/evalplus}{run HumanEval+ on a model; follow the README quick start.}
+\end{track}
+\begin{extras}
 \res{\CODE}{EleutherAI --- lm-evaluation-harness}{https://github.com/EleutherAI/lm-evaluation-harness}{the standard tool for academic benchmarks.}
-\res{\READ}{Chen et al.\ --- Evaluating LLMs Trained on Code (Codex)}{https://arxiv.org/abs/2107.03374}{section 2: where pass@$k$ comes from.}
-\end{resources}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Chen et al.\ 2021 --- Evaluating Large Language Models Trained on Code (Codex)}{https://arxiv.org/abs/2107.03374}{section 2: where pass@$k$ comes from.}
+\res{\PAPER}{Liu et al.\ 2023 --- Is Your Code Generated by ChatGPT Really Correct? (EvalPlus)}{https://arxiv.org/abs/2305.01210}{why weak tests overstate accuracy.}
+\res{\PAPER}{Jain et al.\ 2024 --- LiveCodeBench}{https://arxiv.org/abs/2403.07974}{contamination-free code evaluation.}
+\res{\PAPER}{Zheng et al.\ 2023 --- Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena}{https://arxiv.org/abs/2306.05685}{using models to grade models, and its biases.}
+\end{papers}
 \handson{Evaluate the Week 7 model on HumanEval+ with EvalPlus; read 10 failures and categorise them.}
 \selfcheck{Why is ``best of 10 samples'' a biased estimate of pass@10?}
 
@@ -251,14 +337,21 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Supervised fine-tuning: instruction datasets, loss masking, overfitting
   \todo LoRA ($W + BA$, rank, alpha) and QLoRA (4-bit base model + LoRA)
 \end{checklist}
-\begin{resources}
-\res{\CODE}{Unsloth --- fine-tuning notebooks}{https://github.com/unslothai/notebooks}{free-Colab notebooks; fastest way to a working fine-tune.}
-\res{\COURSE}{Hugging Face --- smol-course}{https://github.com/huggingface/smol-course}{short course on instruction tuning, LoRA and preference alignment with small models.}
-\res{\READ}{Hugging Face TRL --- SFTTrainer docs}{https://huggingface.co/docs/trl/sft_trainer}{the library used in practice.}
-\res{\VID}{Umar Jamil --- LoRA explained}{https://www.youtube.com/@umarjamilai}{the math behind LoRA.}
-\res{\READ}{Hu et al.\ --- LoRA}{https://arxiv.org/abs/2106.09685}{and}
-\res{\READ}{Dettmers et al.\ --- QLoRA}{https://arxiv.org/abs/2305.14314}{the two papers; skim after doing a fine-tune.}
-\end{resources}
+\begin{track}{Hugging Face --- fine-tuning}
+\step{\COURSE}{Hugging Face LLM Course --- Chapter 11: Fine-tuning LLMs}{https://huggingface.co/learn/llm-course/chapter11/1}{chat templates, SFT and LoRA, with notebooks.}
+\step{\CODE}{huggingface/smol-course}{https://github.com/huggingface/smol-course}{the same team's hands-on course: instruction tuning and LoRA on small models.}
+\step{\READ}{TRL --- SFTTrainer documentation}{https://huggingface.co/docs/trl/sft_trainer}{the library both of the above use.}
+\end{track}
+\begin{extras}
+\res{\CODE}{Unsloth --- fine-tuning notebooks}{https://github.com/unslothai/notebooks}{fastest free-Colab fine-tunes (QLoRA).}
+\res{\CODE}{Raschka --- LLMs-from-scratch, chapter 7}{https://github.com/rasbt/LLMs-from-scratch}{instruction fine-tuning implemented from scratch.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Hu et al.\ 2021 --- LoRA: Low-Rank Adaptation of Large Language Models}{https://arxiv.org/abs/2106.09685}{the core fine-tuning method.}
+\res{\PAPER}{Dettmers et al.\ 2023 --- QLoRA: Efficient Finetuning of Quantized LLMs}{https://arxiv.org/abs/2305.14314}{fine-tuning on a free GPU.}
+\res{\PAPER}{Wei et al.\ 2021 --- Finetuned Language Models Are Zero-Shot Learners (FLAN)}{https://arxiv.org/abs/2109.01652}{instruction tuning.}
+\res{\PAPER}{Zhou et al.\ 2023 --- LIMA: Less Is More for Alignment}{https://arxiv.org/abs/2305.11206}{1,000 good examples can be enough.}
+\end{papers}
 \handson{QLoRA-fine-tune a small model on a public coding-instruction dataset on Colab/Kaggle; evaluate before and after with Week 8's setup.}
 \selfcheck{Why does LoRA work with so few trainable parameters? Why mask the prompt tokens in the loss?}
 
@@ -270,15 +363,24 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Reasoning models: RL with verifiable rewards, GRPO (DeepSeek-R1)
   \todo Reward hacking
 \end{checklist}
-\begin{resources}
-\res{\READ}{Nathan Lambert --- RLHF Book}{https://rlhfbook.com/}{free online book; read the overview, reward model, DPO and RL chapters.}
-\res{\READ}{Sebastian Raschka --- Understanding Reasoning LLMs}{https://magazine.sebastianraschka.com/p/understanding-reasoning-llms}{clear overview of how reasoning models are trained.}
-\res{\CODE}{LLMs-from-scratch --- DPO notebook}{https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo}{DPO implemented from scratch.}
-\res{\READ}{Hugging Face TRL --- GRPO Trainer}{https://huggingface.co/docs/trl/grpo_trainer}{how GRPO is run in practice; Unsloth notebooks include a free-Colab GRPO example.}
-\res{\READ}{Rafailov et al.\ --- DPO}{https://arxiv.org/abs/2305.18290}{and}
-\res{\READ}{DeepSeek-AI --- DeepSeek-R1}{https://arxiv.org/abs/2501.12948}{the two key papers.}
-\end{resources}
-\handson{Run DPO on your Week 9 model with a small preference dataset; (stretch) run the Unsloth GRPO notebook.}
+\begin{track}{Sebastian Raschka --- article + code}
+\step{\READ}{Understanding Reasoning LLMs}{https://magazine.sebastianraschka.com/p/understanding-reasoning-llms}{how reasoning models are trained (SFT, RL, distillation).}
+\step{\CODE}{LLMs-from-scratch --- DPO from scratch}{https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo}{DPO implemented step by step in a notebook.}
+\step{\CODE}{rasbt/reasoning-from-scratch}{https://github.com/rasbt/reasoning-from-scratch}{the same author's code for building a reasoning model (incl.\ RL with verifiable rewards).}
+\end{track}
+\begin{extras}
+\res{\READ}{Nathan Lambert --- RLHF Book (free)}{https://rlhfbook.com/}{the reference on RLHF, reward models, DPO and RL.}
+\res{\READ}{TRL --- GRPO Trainer}{https://huggingface.co/docs/trl/grpo_trainer}{how GRPO is run in practice.}
+\res{\CODE}{Unsloth --- notebooks (GRPO)}{https://github.com/unslothai/notebooks}{free-Colab GRPO example.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Rafailov et al.\ 2023 --- Direct Preference Optimization (DPO)}{https://arxiv.org/abs/2305.18290}{preference tuning without a reward model.}
+\res{\MUST}{DeepSeek-AI 2025 --- DeepSeek-R1: Incentivizing Reasoning via Reinforcement Learning}{https://arxiv.org/abs/2501.12948}{how reasoning models are trained.}
+\res{\PAPER}{Shao et al.\ 2024 --- DeepSeekMath (introduces GRPO)}{https://arxiv.org/abs/2402.03300}{the GRPO algorithm.}
+\res{\PAPER}{Schulman et al.\ 2017 --- Proximal Policy Optimization Algorithms (PPO)}{https://arxiv.org/abs/1707.06347}{the RL algorithm in classic RLHF.}
+\res{\PAPER}{Bai et al.\ 2022 --- Constitutional AI: Harmlessness from AI Feedback}{https://arxiv.org/abs/2212.08073}{AI feedback instead of human labels.}
+\end{papers}
+\handson{Run the DPO notebook end to end; then apply DPO to your Week 9 model with a small preference dataset.}
 \selfcheck{Why does DPO not need a separate reward model? What is a ``verifiable reward''?}
 
 %===================================================================
@@ -291,12 +393,21 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo RAG pipeline: chunking $\to$ embedding $\to$ retrieval $\to$ reranking $\to$ generation
   \todo Hybrid search (BM25 + vectors); evaluating retrieval (recall@$k$)
 \end{checklist}
-\begin{resources}
-\res{\CODE}{LangChain --- RAG From Scratch (videos + notebooks)}{https://github.com/langchain-ai/rag-from-scratch}{every RAG technique explained and coded.}
-\res{\READ}{Anthropic --- Contextual Retrieval}{https://www.anthropic.com/news/contextual-retrieval}{a strong, practical improvement to standard RAG.}
-\res{\READ}{Hugging Face --- MTEB leaderboard}{https://huggingface.co/spaces/mteb/leaderboard}{how to choose an embedding model.}
-\res{\READ}{Lewis et al.\ --- Retrieval-Augmented Generation}{https://arxiv.org/abs/2005.11401}{the original paper.}
-\end{resources}
+\begin{track}{LangChain --- RAG From Scratch}
+\step{\VID}{RAG From Scratch --- video playlist}{https://www.youtube.com/playlist?list=PLfaIDFEXuae2LXbO1_PKyVJiQ23ZztA0x}{short videos, one technique each.}
+\step{\CODE}{langchain-ai/rag-from-scratch}{https://github.com/langchain-ai/rag-from-scratch}{the notebook for each video.}
+\step{\READ}{Anthropic --- Contextual Retrieval}{https://www.anthropic.com/news/contextual-retrieval}{a strong practical improvement to apply afterwards.}
+\end{track}
+\begin{extras}
+\res{\READ}{Hugging Face --- MTEB leaderboard}{https://huggingface.co/spaces/mteb/leaderboard}{choosing an embedding model.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Lewis et al.\ 2020 --- Retrieval-Augmented Generation for Knowledge-Intensive NLP}{https://arxiv.org/abs/2005.11401}{the original RAG paper.}
+\res{\PAPER}{Karpukhin et al.\ 2020 --- Dense Passage Retrieval (DPR)}{https://arxiv.org/abs/2004.04906}{dense retrieval with bi-encoders.}
+\res{\PAPER}{Reimers \& Gurevych 2019 --- Sentence-BERT}{https://arxiv.org/abs/1908.10084}{sentence embeddings.}
+\res{\PAPER}{Malkov \& Yashunin 2016 --- HNSW graphs for approximate nearest-neighbour search}{https://arxiv.org/abs/1603.09320}{the index inside most vector databases.}
+\res{\PAPER}{Liu et al.\ 2023 --- Lost in the Middle}{https://arxiv.org/abs/2307.03172}{how models use long contexts.}
+\end{papers}
 \handson{RAG over your recursia problem notes: embed, store in a vector DB (e.g.\ pgvector or Qdrant), retrieve, answer; measure recall@3 on 20 questions.}
 \selfcheck{When does RAG beat fine-tuning, and when not?}
 
@@ -307,12 +418,20 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Agent loop (observe $\to$ think $\to$ act), workflows vs agents, when not to use an agent
   \todo Model Context Protocol: servers, tools, resources; prompt-injection risks
 \end{checklist}
-\begin{resources}
-\res{\READ}{Anthropic --- Building Effective Agents}{https://www.anthropic.com/engineering/building-effective-agents}{the clearest guide to agent patterns. Read first.}
-\res{\COURSE}{Hugging Face --- Agents Course}{https://huggingface.co/learn/agents-course}{free course, hands-on agents.}
-\res{\READ}{Model Context Protocol --- docs}{https://modelcontextprotocol.io}{build a server in the quickstart.}
-\res{\READ}{Lilian Weng --- LLM Powered Autonomous Agents}{https://lilianweng.github.io/posts/2023-06-23-agent/}{conceptual overview (planning, memory, tools).}
-\end{resources}
+\begin{track}{Anthropic --- article + cookbook code + MCP}
+\step{\READ}{Building Effective Agents}{https://www.anthropic.com/engineering/building-effective-agents}{the agent and workflow patterns.}
+\step{\CODE}{Claude cookbooks --- patterns/agents}{https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents}{the reference code for exactly the patterns in the article.}
+\step{\READ}{Model Context Protocol --- docs}{https://modelcontextprotocol.io}{build a server with the quickstart.}
+\end{track}
+\begin{extras}
+\res{\COURSE}{Hugging Face --- Agents Course}{https://huggingface.co/learn/agents-course}{free hands-on course.}
+\res{\READ}{Lilian Weng --- LLM Powered Autonomous Agents}{https://lilianweng.github.io/posts/2023-06-23-agent/}{conceptual overview.}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Yao et al.\ 2022 --- ReAct: Synergizing Reasoning and Acting in Language Models}{https://arxiv.org/abs/2210.03629}{the basic agent loop.}
+\res{\PAPER}{Schick et al.\ 2023 --- Toolformer}{https://arxiv.org/abs/2302.04761}{models learning to call tools.}
+\res{\PAPER}{Chen et al.\ 2023 --- Teaching Large Language Models to Self-Debug}{https://arxiv.org/abs/2304.05128}{run code, read errors, fix.}
+\end{papers}
 \handson{An agent that writes a solution, runs the tests, reads the error and retries (max 3 times). Stretch: an MCP server exposing your recursia problems.}
 \selfcheck{What is the difference between a workflow and an agent? How can a tool result inject instructions?}
 
@@ -323,13 +442,22 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Latency: time-to-first-token, tokens/second; batching and PagedAttention (concept)
   \todo OpenAI-compatible local servers
 \end{checklist}
-\begin{resources}
-\res{\CODE}{Ollama}{https://ollama.com}{run models locally on your M1 with one command.}
-\res{\CODE}{ggml-org/llama.cpp}{https://github.com/ggml-org/llama.cpp}{the engine under most local inference; convert your fine-tune to GGUF.}
-\res{\READ}{vLLM --- documentation}{https://docs.vllm.ai/}{how GPU serving works at scale (read the PagedAttention concept).}
-\res{\READ}{Maarten Grootendorst --- A Visual Guide to Quantization}{https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization}{the best visual explanation.}
-\end{resources}
-\handson{Convert your Week 9 fine-tuned model to GGUF, run it in Ollama, compare Q4 vs Q8 speed and quality.}
+\begin{track}{Maarten Grootendorst (concepts), then Ollama / llama.cpp (do it)}
+\step{\READ}{A Visual Guide to Quantization}{https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization}{the best visual explanation.}
+\step{\CODE}{Ollama}{https://ollama.com}{run models locally on your M1.}
+\step{\CODE}{ggml-org/llama.cpp}{https://github.com/ggml-org/llama.cpp}{convert your fine-tuned model to GGUF and quantise it.}
+\end{track}
+\begin{extras}
+\res{\READ}{vLLM --- documentation}{https://docs.vllm.ai/}{GPU serving at scale (PagedAttention).}
+\end{extras}
+\begin{papers}
+\res{\MUST}{Kwon et al.\ 2023 --- Efficient Memory Management for LLM Serving with PagedAttention (vLLM)}{https://arxiv.org/abs/2309.06180}{how modern serving works.}
+\res{\PAPER}{Dettmers et al.\ 2022 --- LLM.int8()}{https://arxiv.org/abs/2208.07339}{8-bit inference.}
+\res{\PAPER}{Frantar et al.\ 2022 --- GPTQ}{https://arxiv.org/abs/2210.17323}{4-bit post-training quantisation.}
+\res{\PAPER}{Lin et al.\ 2023 --- AWQ: Activation-aware Weight Quantization}{https://arxiv.org/abs/2306.00978}{another widely used 4-bit method.}
+\res{\PAPER}{Leviathan et al.\ 2022 --- Fast Inference from Transformers via Speculative Decoding}{https://arxiv.org/abs/2211.17192}{faster decoding with a draft model.}
+\end{papers}
+\handson{Convert your Week 9 model to GGUF, run it in Ollama, compare Q4 vs Q8 speed and quality.}
 \selfcheck{Why is decoding speed limited by memory bandwidth rather than compute?}
 
 \week{14}{LLMs in Spring Boot (Spring AI)}{$\sim$10 h}
@@ -339,11 +467,11 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Streaming responses; tool calling from Java; RAG with a vector store
   \todo Pointing Spring AI at Ollama (local) or a cloud API
 \end{checklist}
-\begin{resources}
-\res{\READ}{Spring AI --- Reference documentation}{https://docs.spring.io/spring-ai/reference/}{main resource; start with ChatClient and Ollama.}
-\res{\CODE}{spring-projects/spring-ai-examples}{https://github.com/spring-projects/spring-ai-examples}{official runnable examples.}
-\res{\VID}{Dan Vega --- YouTube channel (Spring AI tutorials)}{https://www.youtube.com/@danvega}{many short, practical Spring AI videos.}
-\end{resources}
+\begin{track}{Spring AI --- docs + official examples}
+\step{\READ}{Spring AI --- Reference documentation}{https://docs.spring.io/spring-ai/reference/}{start with ChatClient and the Ollama chat model.}
+\step{\CODE}{spring-projects/spring-ai-examples}{https://github.com/spring-projects/spring-ai-examples}{runnable examples for the same features.}
+\step{\VID}{Dan Vega --- Spring AI videos}{https://www.youtube.com/@danvega}{short tutorials; each video links its own GitHub repo (\url{https://github.com/danvega}).}
+\end{track}
 \handson{A small Spring Boot service with \texttt{/explain} and \texttt{/hint} endpoints backed by your local Ollama model, with streaming.}
 \selfcheck{How would you switch between a local model and a cloud model without changing business code?}
 
@@ -354,11 +482,14 @@ Buffer & 16 & Catch up, revise, recap notes \\
   \todo Tracing prompts and tool calls; regression evals on every change
   \todo Cost and latency: caching, smaller models first, prompt caching
 \end{checklist}
-\begin{resources}
-\res{\READ}{OWASP --- Top 10 for LLM Applications}{https://genai.owasp.org/llm-top-10/}{the standard list of LLM security risks.}
-\res{\READ}{Chip Huyen --- Building A Generative AI Platform}{https://huyenchip.com/2024/07/25/genai-platform.html}{how the pieces fit in production.}
-\res{\CODE}{Langfuse}{https://langfuse.com/docs}{open-source tracing and evals for LLM apps.}
-\end{resources}
+\begin{track}{OWASP (risks), Chip Huyen (architecture), Langfuse (do it)}
+\step{\READ}{OWASP --- Top 10 for LLM Applications}{https://genai.owasp.org/llm-top-10/}{the standard list of LLM security risks.}
+\step{\READ}{Chip Huyen --- Building A Generative AI Platform}{https://huyenchip.com/2024/07/25/genai-platform.html}{how the production pieces fit together.}
+\step{\CODE}{Langfuse --- docs}{https://langfuse.com/docs}{add tracing and evals to your Week 14 service.}
+\end{track}
+\begin{papers}
+\res{\MUST}{Greshake et al.\ 2023 --- Not What You've Signed Up For: Indirect Prompt Injection}{https://arxiv.org/abs/2302.12173}{the key paper on prompt-injection attacks.}
+\end{papers}
 \handson{Add tracing and a small regression eval to the Week 14 service; test it against 5 prompt-injection attempts.}
 
 \week{16}{Buffer, Revision \& Recap}{flexible}
@@ -382,9 +513,10 @@ You do not need to read these; open the relevant chapter when a topic needs more
 \section{Stay Current (15 minutes a week)}
 \begin{resources}
 \res{\READ}{Sebastian Raschka --- Ahead of AI}{https://magazine.sebastianraschka.com/}{clear explanations of new research.}
-\res{\READ}{Simon Willison's blog}{https://simonwillison.net/}{practical, honest notes on new models and tools.}
+\res{\READ}{Simon Willison's blog}{https://simonwillison.net/}{practical notes on new models and tools.}
 \res{\READ}{Hugging Face --- Daily Papers}{https://huggingface.co/papers}{the most discussed new papers.}
 \res{\READ}{Lilian Weng's blog}{https://lilianweng.github.io/}{long, deep survey posts.}
+\res{\CODE}{Maxime Labonne --- LLM Course}{https://github.com/mlabonne/llm-course}{a curated map of the field for ``what next''.}
 \end{resources}
 
 %===================================================================
